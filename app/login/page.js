@@ -28,23 +28,23 @@ export default function LoginPage() {
 
         // ✅ Arahkan sesuai role
         if (role === "admin") {
-          toast.success("Selamat datang Admin!");
+          toast.success("Welcome, Admin!");
           router.push("/admin/tasks");
         } else {
-          toast.success("Selamat datang!");
+          toast.success("Welcome!");
           router.push("/tasks");
         }
       } else {
-        toast.error("User data tidak ditemukan di Firestore.");
+        toast.error("User data not found in Firestore.");
       }
     } catch (error) {
       console.error(error);
       if (error.code === "auth/invalid-credential") {
-        toast.error("Email atau password salah!");
+        toast.error("Email or password is incorrect!");
       } else if (error.code === "auth/user-not-found") {
-        toast.error("User tidak ditemukan!");
+        toast.error("User not found!");
       } else {
-        toast.error("Terjadi kesalahan: " + error.message);
+        toast.error("An error occurred: " + error.message);
       }
     }
   };

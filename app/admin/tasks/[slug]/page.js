@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { collection, getDocs, query, where, doc, updateDoc } from "firebase/firestore";
 import { db } from "../../../../lib/firebase";
-import { ArrowLeft } from "lucide-react"; // ikon panah kiri
+import { ArrowLeft } from "lucide-react"; 
 
 export default function TaskDetailPage() {
   const { slug } = useParams();
@@ -44,26 +44,26 @@ export default function TaskDetailPage() {
       await updateDoc(ref, { content: editedContent });
       setTask({ ...task, content: editedContent });
       setIsEditing(false);
-      alert("Task berhasil diperbarui!");
+      alert("Task successfully updated!");
     } catch (err) {
-      console.error("Gagal menyimpan perubahan:", err);
-      alert("Gagal menyimpan perubahan!");
+      console.error("Failed to save changes:", err);
+      alert("Failed to save changes!");
     }
   };
 
   if (loading) return <p className="text-center mt-10">Loading...</p>;
   if (!task)
-    return <p className="text-center mt-10 text-red-500">Task tidak ditemukan</p>;
+    return <p className="text-center mt-10 text-red-500">Task not found</p>;
 
   return (
     <main className="min-h-screen bg-gray-50 text-gray-800 flex flex-col items-center px-6 py-10 relative">
-      {/* 🔹 Tombol Back melayang di kiri atas */}
+      {/* 🔹 Tombol Back di kiri atas */}
       <button
         onClick={() => router.push("/admin/tasks")}
         className="fixed top-5 left-5 flex items-center gap-2 bg-white border border-gray-200 shadow-md rounded-full px-3 py-2 hover:bg-gray-100 transition-all"
       >
         <ArrowLeft className="w-5 h-5 text-blue-600" />
-        <span className="text-blue-600 font-medium hidden sm:inline">Kembali</span>
+        <span className="text-blue-600 font-medium hidden sm:inline">Back</span>
       </button>
 
       <div className="max-w-3xl w-full bg-white p-6 rounded-xl shadow mt-12">
@@ -82,13 +82,13 @@ export default function TaskDetailPage() {
                 onClick={handleSave}
                 className="bg-blue-600 text-white px-4 py-2 rounded-lg"
               >
-                Simpan
+                Save
               </button>
               <button
                 onClick={() => setIsEditing(false)}
                 className="bg-gray-400 text-white px-4 py-2 rounded-lg"
               >
-                Batal
+                Cancel
               </button>
             </div>
           </>

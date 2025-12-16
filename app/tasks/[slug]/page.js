@@ -23,7 +23,7 @@ export default function TaskDetailPage() {
           const doc = snapshot.docs[0].data();
           setTask(doc);
         } else {
-          console.warn("Task tidak ditemukan untuk slug:", slug);
+          console.warn("Task not found for slug:", slug);
           setTask(null);
         }
       } catch (err) {
@@ -40,7 +40,7 @@ export default function TaskDetailPage() {
   if (!task)
     return (
       <p className="text-center mt-10 text-red-500">
-        Task tidak ditemukan. Pastikan task memiliki <b>pageSlug</b> yang sesuai.
+        Task not found. Make sure the task has a matching <b>pageSlug</b>.
       </p>
     );
 
@@ -54,7 +54,7 @@ export default function TaskDetailPage() {
           onClick={() => router.push("/tasks")}
           className="mt-6 bg-gray-200 px-4 py-2 rounded-lg hover:bg-gray-300 transition"
         >
-          ← Kembali ke Tasks
+          ← Back
         </button>
       </div>
     </main>

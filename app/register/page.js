@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link"; // 🔹 Import Link biar bisa pindah ke halaman login
+import Link from "next/link";
 import { auth, db } from "../../lib/firebase";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
@@ -21,16 +21,16 @@ export default function Register() {
       if (role === "admin") {
         const correctPasskey = process.env.NEXT_PUBLIC_ADMIN_PASSKEY;
 
-        console.log("Passkey dari input:", adminPasskey);
-        console.log("Passkey dari env:", correctPasskey);
+        console.log("Passkey from input:", adminPasskey);
+        console.log("Passkey from env:", correctPasskey);
 
         if (adminPasskey !== correctPasskey) {
-          toast.error("Passkey admin salah!");
-          return; // hentikan proses register
+          toast.error("Admin passkey is incorrect!");
+          return; // stop the registration process
         }
       }
 
-      // ✅ Buat akun Firebase Authentication
+      // ✅ Create Firebase Authentication account
       const userCredential = await createUserWithEmailAndPassword(
         auth,
         email,
@@ -45,16 +45,16 @@ export default function Register() {
         role,
       });
 
-      toast.success("Registrasi berhasil!");
+      toast.success("Register Success!");
       setEmail("");
       setPassword("");
       setRole("user");
       setAdminPasskey("");
     } catch (error) {
       if (error.code === "auth/email-already-in-use") {
-        toast.error("Email sudah dipakai!");
+        toast.error("Email has been taken!");
       } else {
-        toast.error("Terjadi kesalahan: " + error.message);
+        toast.error("An error occurred: " + error.message);
       }
     }
   };
@@ -63,7 +63,7 @@ export default function Register() {
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50">
       <form onSubmit={handleRegister} className="flex flex-col gap-3 w-80 bg-white p-6 rounded-xl shadow-md">
         <h1 className="text-2xl font-semibold text-center mb-4 text-gray-700">
-          Register Akun
+          Register Account
         </h1>
 
         {/* Input Email */}
@@ -92,7 +92,7 @@ export default function Register() {
           value={role}
           onChange={(e) => setRole(e.target.value)}
         >
-          <option value="user">User Biasa</option>
+          <option value="user">Regular User</option>
           <option value="admin">Admin</option>
         </select>
 
@@ -100,7 +100,7 @@ export default function Register() {
         {role === "admin" && (
           <input
             type="text"
-            placeholder="Masukkan Admin Passkey"
+            placeholder="Enter Admin Passkey"
             className="border p-2 rounded"
             value={adminPasskey}
             onChange={(e) => setAdminPasskey(e.target.value)}
@@ -117,9 +117,9 @@ export default function Register() {
 
         {/* 🔹 Tambahkan tombol menuju halaman login */}
         <p className="text-sm text-center mt-3 text-gray-600">
-          Sudah punya akun?{" "}
+          Already have an account?{" "}
           <Link href="/login" className="text-blue-600 hover:underline">
-            Login di sini
+            Login here
           </Link>
         </p>
       </form>

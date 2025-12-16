@@ -25,6 +25,11 @@ export default function AdminPage() {
   const [editingTitle, setEditingTitle] = useState("");
   const router = useRouter();
 
+  const handleLogout = async () => {
+    const auth = getAuth();
+    await auth.signOut();
+    router.push("/login");
+  }
 
 
   // 🔹 Ambil data dari Firestore
@@ -42,12 +47,12 @@ export default function AdminPage() {
 
   // 🔹 Tambah task baru
   const handleAddTask = async () => {
-    if (!newTask.trim()) return toast.error("Isi nama task dulu!");
+    if (!newTask.trim()) return toast.error("Please enter a task name!");
 
     try {
       const auth = getAuth();
       const user = auth.currentUser;
-      if (!user) return toast.error("Kamu harus login dulu!");
+      if (!user) return toast.error("You must be logged in!");
 
       const docRef = await addDoc(collection(db, "tasks"), {
         title: newTask,
@@ -67,9 +72,9 @@ export default function AdminPage() {
       setPageSlug("");
       setPageContent("");
 
-      toast.success("Task berhasil ditambahkan!");
+      toast.success("Task successfully added!");
     } catch (err) {
-      toast.error("Gagal menambah task!");
+      toast.error("Failed to add task!");
       console.error(err);
     }
   };
@@ -77,13 +82,13 @@ export default function AdminPage() {
 
   // 🔹 Hapus task
   const handleDelete = async (id) => {
-    if (!confirm("Yakin mau hapus task ini?")) return;
+    if (!confirm("You want to delete this task?")) return;
     try {
       await deleteDoc(doc(db, "tasks", id));
       setTasks(tasks.filter((t) => t.id !== id));
-      toast.success("Task berhasil dihapus!");
+      toast.success("Task successfully deleted!");
     } catch (err) {
-      toast.error("Gagal menghapus task!");
+      toast.error("Failed to delete task!");
       console.error(err);
     }
   };
@@ -97,119 +102,135 @@ export default function AdminPage() {
         tasks.map((t) => (t.id === id ? { ...t, title: editingTitle } : t))
       );
       setEditingId(null);
-      toast.success("Task berhasil diperbarui!");
+      toast.success("Task successfully updated!");
     } catch (err) {
-      toast.error("Gagal memperbarui task!");
+      toast.error("Failed to update task!");
       console.error(err);
     }
   };
 
   return (
-    <main className="min-h-screen bg-gray-50 text-gray-800 flex flex-col items-center px-6 py-10">
-      <div className="max-w-3xl w-full">
-        <h1 className="text-3xl font-bold text-center mb-6 text-blue-600">
-          Admin HRIS List — Manage Tasks
-        </h1>
-
-        {/* Form Tambah Task */}
-        <div className="flex flex-col gap-3 mb-6">
-          <input
-            type="text"
-            placeholder="Nama task baru..."
-            value={newTask}
-            onChange={(e) => setNewTask(e.target.value)}
-            className="border px-4 py-2 rounded-lg"
-          />
-
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={hasLink}
-              onChange={(e) => setHasLink(e.target.checked)}
-            />
-            Tambahkan halaman untuk task ini
-          </label>
-
-          {hasLink && (
-            <>
-              <input
-                type="text"
-                placeholder="Slug halaman (contoh: ui-design)"
-                value={pageSlug}
-                onChange={(e) => setPageSlug(e.target.value)}
-                className="border px-4 py-2 rounded-lg"
-              />
-              <textarea
-                placeholder="Isi halaman task..."
-                value={pageContent}
-                onChange={(e) => setPageContent(e.target.value)}
-                className="border px-4 py-2 rounded-lg"
-              />
-            </>
-          )}
+    <main className="min-h-screen bg-gray-50 text-gray-800 flex flex-col items-center px-6 py-12">
+      <div className="max-w-4xl w-full">
+        {/* Header */}
+        <div className="w-full flex justify-end mb-4">
           <button
-            onClick={handleAddTask}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
+            onClick={handleLogout}
+            className="bg-red-600 text-white px-4 py-2 rounded-xl hover:bg-red-700 transition shadow-md"
           >
-            + Tambah Task
+            Logout
           </button>
-
         </div>
 
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-extrabold text-blue-600 mb-2">HRIS List Tasks</h1>
+          <h5 className="text-lg text-blue-500">Notepad Web HRIS!</h5>
+        </div>
+
+        {/* Form Add Task */}
+        <div className="bg-white p-6 rounded-2xl shadow-md mb-8">
+          <div className="flex flex-col gap-4">
+            <input
+              type="text"
+              placeholder="New task name..."
+              value={newTask}
+              onChange={(e) => setNewTask(e.target.value)}
+              className="border border-gray-300 px-4 py-3 rounded-xl focus:ring-2 focus:ring-blue-400 focus:outline-none transition"
+            />
+
+            <label className="flex items-center gap-3 text-gray-700">
+              <input
+                type="checkbox"
+                checked={hasLink}
+                onChange={(e) => setHasLink(e.target.checked)}
+                className="w-5 h-5 accent-blue-600"
+              />
+              Add Detail for this Task
+            </label>
+
+            {hasLink && (
+              <>
+                <input
+                  type="text"
+                  placeholder="Page slug (e.g., ui-design)"
+                  value={pageSlug}
+                  onChange={(e) => setPageSlug(e.target.value)}
+                  className="border border-gray-300 px-4 py-3 rounded-xl focus:ring-2 focus:ring-blue-400 focus:outline-none transition"
+                />
+                <textarea
+                  placeholder="Task page content..."
+                  value={pageContent}
+                  onChange={(e) => setPageContent(e.target.value)}
+                  className="border border-gray-300 px-4 py-3 rounded-xl focus:ring-2 focus:ring-blue-400 focus:outline-none transition h-28 resize-none"
+                />
+              </>
+            )}
+
+            <button
+              onClick={handleAddTask}
+              className="bg-blue-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-blue-700 transition shadow-md"
+            >
+              + Add Task
+            </button>
+          </div>
+        </div>
 
         {/* List Task */}
         <div className="grid md:grid-cols-2 gap-6">
           {tasks.map((task) => (
             <div
               key={task.id}
-              className="p-4 bg-white rounded-xl shadow hover:shadow-lg transition"
+              className="p-5 bg-white rounded-2xl shadow hover:shadow-lg transition relative"
             >
               {editingId === task.id ? (
-                <div>
+                <div className="flex flex-col gap-3">
                   <input
                     value={editingTitle}
                     onChange={(e) => setEditingTitle(e.target.value)}
-                    className="border px-3 py-2 w-full rounded-lg mb-2"
+                    className="border border-gray-300 px-3 py-2 w-full rounded-xl focus:ring-2 focus:ring-blue-400 focus:outline-none transition"
                   />
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 justify-end">
                     <button
                       onClick={() => handleEdit(task.id)}
-                      className="bg-blue-600 text-white px-3 py-1 rounded-lg text-sm"
+                      className="bg-blue-600 text-white px-4 py-1 rounded-xl text-sm hover:bg-blue-700 transition"
                     >
-                      Simpan
+                      Save
                     </button>
                     <button
                       onClick={() => setEditingId(null)}
-                      className="bg-gray-400 text-white px-3 py-1 rounded-lg text-sm"
+                      className="bg-gray-400 text-white px-4 py-1 rounded-xl text-sm hover:bg-gray-500 transition"
                     >
-                      Batal
+                      Cancel
                     </button>
                   </div>
                 </div>
               ) : (
                 <>
                   {task.hasLink ? (
-                    <Link href={`/admin/tasks/${task.pageSlug}`} className="text-blue-600 underline">
+                    <Link
+                      href={`/admin/tasks/${task.pageSlug}`}
+                      className="text-blue-600 underline font-medium text-lg mb-3 block"
+                    >
                       {task.title}
                     </Link>
                   ) : (
-                    <h3 className="font-semibold text-lg mb-2">{task.title}</h3>
+                    <h3 className="font-semibold text-lg mb-3">{task.title}</h3>
                   )}
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 justify-end">
                     <button
                       onClick={() => {
                         setEditingId(task.id);
                         setEditingTitle(task.title);
                       }}
-                      className="bg-yellow-500 text-white px-3 py-1 rounded-lg text-sm"
+                      className="bg-yellow-500 text-white px-3 py-1 rounded-xl text-sm hover:bg-yellow-600 transition"
                     >
                       Edit
                     </button>
                     <button
                       onClick={() => handleDelete(task.id)}
-                      className="bg-red-600 text-white px-3 py-1 rounded-lg text-sm"
+                      className="bg-red-600 text-white px-3 py-1 rounded-xl text-sm hover:bg-red-700 transition"
                     >
-                      Hapus
+                      Delete
                     </button>
                   </div>
                 </>
@@ -218,20 +239,20 @@ export default function AdminPage() {
           ))}
         </div>
 
-        <h1 className="text-3xl font-bold text-center mb-6 text-blue-600">
-          Rekap Absen Summary
-        </h1>
-        <button
-          onClick={() => router.push("/rekap")}
-          className="mt-6 bg-gray-200 px-4 py-2 rounded-lg hover:bg-gray-300 transition"
-        >
-          Klik Untuk Generate Rekap Absen
-        </button>
-
+        {/* Rekap Absen */}
+        <div className="text-center mt-12">
+          <h3 className="text-3xl font-extrabold text-blue-600 mb-6">Recap Attendance</h3>
+          <button
+            onClick={() => router.push("/rekap")}
+            className="bg-gray-200 px-6 py-3 rounded-xl hover:bg-gray-300 transition font-medium shadow-md"
+          >
+            Click to Generate Recap Attendance
+          </button>
+        </div>
 
 
         <footer className="mt-20 text-center text-sm text-gray-500">
-          © {new Date().getFullYear()} Tarisa — Admin Panel
+          © {new Date().getFullYear()} HRIS Intern — Admin HRIS List Web
         </footer>
       </div>
     </main>
